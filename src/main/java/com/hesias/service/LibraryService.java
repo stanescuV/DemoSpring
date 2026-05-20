@@ -5,11 +5,13 @@ import com.hesias.entity.Library;
 import com.hesias.repository.BookRepository;
 import com.hesias.repository.LibraryRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 public class LibraryService {
 
     private final LibraryRepository libraryRepository;
@@ -38,6 +40,7 @@ public class LibraryService {
         return library.getBooks();
     }
 
+
     public Library addBooksToLibrary(Long libraryId, List<Book> books) {
         Library library = libraryRepository.findById(libraryId)
                 .orElseThrow(() -> new RuntimeException("Library not found with id: " + libraryId));
@@ -49,12 +52,9 @@ public class LibraryService {
         return library;
     }
 
-    public void removeBookFromLibrary(Long libraryId, Long bookId) {
-        Library library = libraryRepository.findById(libraryId)
-                .orElseThrow(() -> new RuntimeException("Library not found with id: " + libraryId));
+    public void removeBookFromLibrary(Long bookId) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new RuntimeException("Book not found with id: " + bookId));
-        library.getBooks().remove(book);
         book.setLibrary(null);
         bookRepository.save(book);
     }
